@@ -1,36 +1,130 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 📝 NotesAI - Modern Note Taking App
 
-## Getting Started
+Supabase ve Next.js ile geliştirilmiş modern, güvenli not alma uygulaması.
 
-First, run the development server:
+## ✨ Özellikler
 
+- 🔐 **Güvenli Authentication** - Supabase Auth ile email/sosyal login
+- 📝 **Real-time CRUD** - Anında not ekleme, düzenleme, silme
+- 🔍 **Akıllı Arama** - Text highlighting ile gelişmiş arama
+- 🎨 **Modern UI** - Tailwind CSS ile responsive tasarım
+- 🛡️ **XSS Koruması** - Güvenli HTML rendering
+- 📱 **Mobile First** - Tüm cihazlarda mükemmel deneyim
+
+## 🚀 Hızlı Başlangıç
+
+### Ön Gereksinimler
+- Node.js 18+
+- Supabase hesabı
+
+### Kurulum
+
+1. **Repository'yi klonlayın:**
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/yourusername/note-taking-app.git
+cd note-taking-app
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. **Dependencies yükleyin:**
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. **Environment variables ayarlayın:**
+```bash
+cp .env.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. **Supabase ayarları:**
+   - [Supabase Dashboard](https://supabase.com)'da yeni proje oluşturun
+   - SQL Editor'da aşağıdaki tabloyu oluşturun:
 
-## Learn More
+```sql
+-- Notes tablosu
+create table notes (
+  id uuid default gen_random_uuid() primary key,
+  title text not null,
+  content text not null,
+  user_id uuid references auth.users not null,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null,
+  updated_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
 
-To learn more about Next.js, take a look at the following resources:
+-- RLS aktifleştir
+alter table notes enable row level security;
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+-- Policies
+create policy "Users can view own notes" on notes for select using (auth.uid() = user_id);
+create policy "Users can insert own notes" on notes for insert with check (auth.uid() = user_id);
+create policy "Users can update own notes" on notes for update using (auth.uid() = user_id);
+create policy "Users can delete own notes" on notes for delete using (auth.uid() = user_id);
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+5. **Uygulamayı çalıştırın:**
+```bash
+npm run dev
+```
 
-## Deploy on Vercel
+## 🔧 Environment Variables
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+`.env.local` dosyasını oluşturun:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```env
+NEXT_PUBLIC_SUPABASE_URL=your-supabase-project-url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+```
+
+## 🛠️ Teknoloji Stack
+
+- **Frontend:** Next.js 14, React 18, TypeScript
+- **Backend:** Supabase (PostgreSQL)
+- **Authentication:** Supabase Auth
+- **Styling:** Tailwind CSS
+- **Deployment:** Vercel Ready
+
+## 📁 Proje Yapısı
+
+```
+note-taking-app/
+├── app/
+│   ├── login/
+│   │   └── page.tsx         # Login sayfası
+│   ├── globals.css          # Global stiller
+│   ├── layout.tsx           # Root layout
+│   └── page.tsx             # Ana sayfa
+├── lib/
+│   └── supabase.ts          # Supabase client
+├── .env.example             # Environment template
+├── .env.local               # Local environment (git ignore)
+├── package.json
+└── README.md
+```
+
+## 🚀 Deployment
+
+### Vercel (Önerilen)
+
+1. GitHub'a push edin
+2. [Vercel Dashboard](https://vercel.com)'da "Import Project"
+3. Environment variables ekleyin
+4. Deploy!
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/yourusername/note-taking-app)
+
+## 🤝 Katkıda Bulunma
+
+1. Fork edin
+2. Feature branch oluşturun (`git checkout -b feature/amazing-feature`)
+3. Commit edin (`git commit -m 'Add amazing feature'`)
+4. Push edin (`git push origin feature/amazing-feature`)
+5. Pull Request açın
+
+## 📄 License
+
+Bu proje eğlence amaçlı geliştirilmiştir
+
+## 🙏 Teşekkürler
+
+- [Supabase](https://supabase.com) - Backend infrastructure
+- [Next.js](https://nextjs.org) - React framework
+- [Tailwind CSS](https://tailwindcss.com) - Styling
